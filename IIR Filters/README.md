@@ -17,9 +17,11 @@ The Excel file contains 601 samples from t = 0 to 3 s with Ts = 0.005 s, so **fs
 
 The signal is analysed with the DFT, computed directly from its definition:
 
-$$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j 2\pi k n / N}, \qquad k = 0, \dots, N-1$$
+```math
+X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j 2\pi k n / N}, \qquad k = 0, \dots, N-1
+```
 
-Here N = 601 is the number of samples and n is the sample index. Each bin k is a test sinusoid that makes exactly k cycles over the record, at frequency $f_k = k \cdot f_s/N$. The bin spacing is $\Delta f = f_s/N \approx 0.333$ Hz. Because the signal is real, only bins 0 to N/2 (0 to 100 Hz) are needed, and the amplitudes are scaled by 2/N.
+Here N = 601 is the number of samples and n is the sample index. Each bin k is a test sinusoid that makes exactly k cycles over the record, at frequency $`f_k = k \cdot f_s/N`$. The bin spacing is $`\Delta f = f_s/N \approx 0.333`$ Hz. Because the signal is real, only bins 0 to N/2 (0 to 100 Hz) are needed, and the amplitudes are scaled by 2/N.
 
 Comparing the spectrum of the measured signal with that of the Target separates signal from noise:
 
@@ -39,10 +41,10 @@ The 25 Hz line has amplitude 1.22 and is absent from the Target, so it is the no
 
 ### Step 1 – Zeros and poles
 
-A frequency f maps to the angle $\theta = 2\pi f/f_s$ on the unit circle, so the noise at 25 Hz sits at $\theta_0 = \pi/4$ (45°). Two standard placements are used:
+A frequency f maps to the angle $`\theta = 2\pi f/f_s`$ on the unit circle, so the noise at 25 Hz sits at $`\theta_0 = \pi/4`$ (45°). Two standard placements are used:
 
-- **Zeroing out:** a conjugate pair of zeros *on* the unit circle at $\pm\theta_0$ makes |H| = 0 at 25 Hz.
-- **Restoring the pass band:** a conjugate pair of poles at the same angle, just inside the circle at radius r = 0.9, cancels the effect of the zeros away from 25 Hz, so the dip stays narrow. The notch width is roughly $(1 - r) \cdot f_s/\pi \approx 6$ Hz.
+- **Zeroing out:** a conjugate pair of zeros *on* the unit circle at $`\pm\theta_0`$ makes |H| = 0 at 25 Hz.
+- **Restoring the pass band:** a conjugate pair of poles at the same angle, just inside the circle at radius r = 0.9, cancels the effect of the zeros away from 25 Hz, so the dip stays narrow. The notch width is roughly $`(1 - r) \cdot f_s/\pi \approx 6`$ Hz.
 
 <img src="figures/fig03.png" width="420" alt="Pole-zero map">
 
@@ -52,11 +54,13 @@ A frequency f maps to the angle $\theta = 2\pi f/f_s$ on the unit circle, so the
 
 The placement gives H(z) directly in factored form:
 
-$$H(z) = K\,\frac{(z - e^{j\theta_0})(z - e^{-j\theta_0})}{(z - r e^{j\theta_0})(z - r e^{-j\theta_0})}$$
+```math
+H(z) = K\,\frac{(z - e^{j\theta_0})(z - e^{-j\theta_0})}{(z - r e^{j\theta_0})(z - r e^{-j\theta_0})}
+```
 
 ### Step 3 – Amplitude response from distances
 
-On the unit circle, $z = e^{j\omega}$. There, |H| equals the product of the distances from that point to the two zeros, divided by the product of the distances to the two poles. Near 25 Hz the distance to the zero goes to 0. Far from 25 Hz the two distances are almost equal. Because each pole is slightly closer to the circle than its zero, the unscaled pass band sits at about 1.09 instead of 1.
+On the unit circle, $`z = e^{j\omega}`$. There, |H| equals the product of the distances from that point to the two zeros, divided by the product of the distances to the two poles. Near 25 Hz the distance to the zero goes to 0. Far from 25 Hz the two distances are almost equal. Because each pole is slightly closer to the circle than its zero, the unscaled pass band sits at about 1.09 instead of 1.
 
 ![Unscaled amplitude response](figures/fig04.png)
 *Figure 4 – Unscaled amplitude response.*
@@ -72,28 +76,36 @@ The gain K is chosen so that |H| = 1 at DC (z = 1): K = 1/|H(1)| = 0.9171. The p
 
 Multiplying out each conjugate pair cancels the imaginary parts:
 
-$$(z - e^{j\theta_0})(z - e^{-j\theta_0}) = z^2 - 2\cos\theta_0\, z + 1$$
+```math
+(z - e^{j\theta_0})(z - e^{-j\theta_0}) = z^2 - 2\cos\theta_0\, z + 1
+```
 
-$$(z - re^{j\theta_0})(z - re^{-j\theta_0}) = z^2 - 2r\cos\theta_0\, z + r^2$$
+```math
+(z - re^{j\theta_0})(z - re^{-j\theta_0}) = z^2 - 2r\cos\theta_0\, z + r^2
+```
 
-Dividing the numerator and denominator by $z^2$ gives the form in powers of $z^{-1}$:
+Dividing the numerator and denominator by $`z^2`$ gives the form in powers of $`z^{-1}`$:
 
-$$H(z) = K\,\frac{1 - 2\cos\theta_0\, z^{-1} + z^{-2}}{1 - 2r\cos\theta_0\, z^{-1} + r^2 z^{-2}} = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}{1 + a_1 z^{-1} + a_2 z^{-2}}$$
+```math
+H(z) = K\,\frac{1 - 2\cos\theta_0\, z^{-1} + z^{-2}}{1 - 2r\cos\theta_0\, z^{-1} + r^2 z^{-2}} = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}{1 + a_1 z^{-1} + a_2 z^{-2}}
+```
 
 | Coefficient | Index 0 | Index 1 | Index 2 |
 | --- | --- | --- | --- |
 | b (numerator, ×K) | 0.91707 | −1.29693 | 0.91707 |
 | a (denominator) | 1 | −1.27279 | 0.81 |
 
-The numerator is symmetric ($b_0 = b_2$) because the zeros lie on the unit circle. Since $a_2 = r^2 < 1$, the poles are inside the circle and the filter is stable.
+The numerator is symmetric ($`b_0 = b_2`$) because the zeros lie on the unit circle. Since $`a_2 = r^2 < 1`$, the poles are inside the circle and the filter is stable.
 
 ## 4. Difference equation and filter output
 
-Writing H(z) = Y(z)/X(z), cross-multiplying, and replacing every $z^{-m}$ by a delay of m samples gives the difference equation:
+Writing H(z) = Y(z)/X(z), cross-multiplying, and replacing every $`z^{-m}`$ by a delay of m samples gives the difference equation:
 
-$$y[n] = 0.91707\,x[n] - 1.29693\,x[n-1] + 0.91707\,x[n-2] + 1.27279\,y[n-1] - 0.81\,y[n-2]$$
+```math
+y[n] = 0.91707\,x[n] - 1.29693\,x[n-1] + 0.91707\,x[n-2] + 1.27279\,y[n-1] - 0.81\,y[n-2]
+```
 
-The filter runs sample by sample over the signal, with all values before n = 0 assumed to be zero ($x[-1] = x[-2] = y[-1] = y[-2] = 0$). The result matches `scipy.signal.lfilter` exactly. Because the input jumps straight to a level of about 2, the poles ring at the start. This transient decays like $0.9^n$ and is gone after about 0.25 s.
+The filter runs sample by sample over the signal, with all values before n = 0 assumed to be zero ($`x[-1] = x[-2] = y[-1] = y[-2] = 0`$). The result matches `scipy.signal.lfilter` exactly. Because the input jumps straight to a level of about 2, the poles ring at the start. This transient decays like $`0.9^n`$ and is gone after about 0.25 s.
 
 After the transient, the output follows the Target closely but is slightly shifted. The 25 Hz line drops from 1.22 to 0.01, while the five signal tones are unchanged. The RMS error against the Target falls from 1.03 to 0.54.
 
